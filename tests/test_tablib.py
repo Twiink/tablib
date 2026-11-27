@@ -575,6 +575,22 @@ class TablibTestCase(BaseTestCase):
         self.assertEqual(self.founders[2], self.tom)
         self.assertEqual(self.founders.height, 3)
 
+    def test_remove_duplicates_with_nested_json(self):
+        dataset = tablib.Dataset().load(
+            '[{"cell": {"a": [1], "b": 2}}, {"cell": [1]}, '
+            '{"cell": {"b": 2, "a": [1]}}, {"cell": [1]}]',
+            format="json",
+        )
+        dataset.remove_duplicates()
+        self.assertEqual(dataset.dict, [{"cell": {"a": [1], "b": 2}}, {"cell": [1]}])
+
+    def test_remove_duplicates_mixed_hashability(self):
+        for first, second in [({1}, frozenset({1})), (frozenset({1}), {1})]:
+            dataset = tablib.Dataset([first], [second], [2], [2])
+            dataset.remove_duplicates()
+            self.assertIs(dataset[0][0], first)
+            self.assertEqual(list(dataset), [(first,), (2,)])
+
     def test_wipe(self):
         """Purge a dataset."""
 
